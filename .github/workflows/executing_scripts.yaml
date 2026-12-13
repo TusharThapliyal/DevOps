@@ -1,0 +1,27 @@
+name: Executing Scripts
+on:
+  workflow_dispatch:
+    inputs:
+      script_name:
+        type: string
+        description: "name of the script from you want to execute from /scripts dir"
+        default: "info.sh"
+jobs:
+  Executing-Script:
+    runs-on: agent-1
+    steps:
+      - name: "checkout action-test"
+        uses: actions/checkout@v7
+        with:
+          show-progress: true
+      
+      - name: "print user selection"
+        run: |
+          echo "user selection of script=${{ inputs.script_name }}"
+          script_name=${{ inputs.script_name }}
+          if [ ! -x "./scripts/$script_name" ];then echo "${{ github.workspace }}/scritps/$script_name does not exists";exit ;fi
+
+      - name: "executing script"
+        run: |
+          echo "executing ${{ github.workspace }}/scritps/$script_name"
+          bash "${{ github.workspace }}/scritps/$script_name"
