@@ -17,11 +17,14 @@ jobs:
       
       - name: "print user selection"
         run: |
-          echo "user selection of script=${{ inputs.script_name }}"
+          echo "workspace=${{ github.workspace }}"
+          echo "user_selection_of_script=${{ inputs.script_name }}"
           script_name=${{ inputs.script_name }}
-          if [ ! -x "./scripts/$script_name" ];then echo "${{ github.workspace }}/scritps/$script_name does not exists";exit ;fi
+          echo script_name=${{ inputs.script_name }} >> "$GITHUB_ENV"
+          if [ ! -f "./scripts/$script_name" ];then echo "${{ github.workspace }}/scripts/$script_name does not exists";exit 1;fi
+          if [ ! -x "./scripts/$script_name" ];then echo $(whoami) does not have permission to execute "${{ github.workspace }}/scripts/$script_name" ;fi
 
       - name: "executing script"
         run: |
-          echo "executing ${{ github.workspace }}/scritps/$script_name"
-          bash "${{ github.workspace }}/scritps/$script_name"
+          echo "executing ${{ github.workspace }}/scripts/$script_name"
+          bash "${{ github.workspace }}/scripts/$script_name"
