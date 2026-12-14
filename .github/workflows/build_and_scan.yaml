@@ -50,6 +50,8 @@ jobs:
           set -x
           echo "push with tagname=$tagname"
           docker push --quiet tusharthapliyal/action-test-python:"$tagname"
-          docker tag tusharthapliyal/action-test-python:"$tagname" tusharthapliyal/action-test-python:"latest"
-          echo "push with tagname=latest"
-          docker push --quiet tusharthapliyal/action-test-python:"latest"
+          if [ $GITHUB_REF == "main" -o $GITHUB_REF == "master" ]; then
+            docker tag tusharthapliyal/action-test-python:"$tagname" tusharthapliyal/action-test-python:"latest"
+            echo "push with tagname=latest"
+            docker push --quiet tusharthapliyal/action-test-python:"latest"
+          fi
