@@ -27,7 +27,7 @@ jobs:
           sparse-checkout-cone-mode: false
       
       - name: docker login
-        uses: docker/login-action@v4
+        uses: docker/login-action@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           username: ${{secrets.DOCKER_USER}}
           password: ${{secrets.DOCKERHUB_TOKEN}}
