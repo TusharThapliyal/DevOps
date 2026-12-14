@@ -42,7 +42,8 @@ jobs:
       - name: docker build
         run: |
           set -x
-          docker build -t tusharthapliyal/action-test-python:"$tagname" $workspace/python/Dockerfile 
+          cd $workspace/python/
+          docker build -t tusharthapliyal/action-test-python:"$tagname" . 
 
       - name: docker image push 
         run: | 
