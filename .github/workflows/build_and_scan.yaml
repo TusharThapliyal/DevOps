@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       app: 
-        type: list
+        type: choice
         description: "which app you want to build?"
-        choice:
+        options:
           - "python"
           - "tomcat"
 
