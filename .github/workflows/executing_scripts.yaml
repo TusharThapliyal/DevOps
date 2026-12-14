@@ -10,9 +10,10 @@ jobs:
   Executing-Script:
     runs-on: agent-1
     steps:
-      - name: "checkout action-test"
+      - name: "checkout action-test/scripts"
         uses: actions/checkout@v7
         with:
+          sparse-checkout: 'scripts'
           show-progress: true
       
       - name: "print user selection"
