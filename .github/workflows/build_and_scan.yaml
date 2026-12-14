@@ -1,0 +1,28 @@
+name: Build and Push Image
+on: 
+  workflow_dispatch:
+    inputs:
+      app: 
+        type: list
+        description: "which app you want to build?"
+        choice:
+          - "python"
+          - "tomcat"
+
+jobs:
+  Build_Image:
+    runs-on: agent-1
+    steps:
+      - name: "clear workspace"
+        run: | 
+          workspace=$GITHUB_WORKSPACE
+          echo "workspace=$workspace"
+          rm -rf "$workspace"/*
+      
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: ${{ inputs.app }}
+          sparse-checkout-cone-mode: false
+
+          
