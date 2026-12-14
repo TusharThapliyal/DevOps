@@ -12,7 +12,8 @@ jobs:
     steps:
       - name: "clear workspace"
         run: |
-          echo "workspace=${{ github.workspace }}"
+          workspace=${{ github.workspace }}
+          echo "workspace=$workspace"
           rm -rf "$workspace"
 
       - name: "checkout action-test/scripts"
