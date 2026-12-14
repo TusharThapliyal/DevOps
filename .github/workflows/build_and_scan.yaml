@@ -16,6 +16,7 @@ jobs:
       - name: "clear workspace"
         run: | 
           workspace=$GITHUB_WORKSPACE
+          set -x
           echo "workspace=$workspace"
           rm -rf "$workspace"/*
       
