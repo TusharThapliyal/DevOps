@@ -52,7 +52,7 @@ jobs:
           TAG: ${{github.meta.outputs.tagname}}
         run: |
           set -x
-          docker build --pull -t "$IMAGE:$TAG" ""./$APP"
+          docker build --pull -t "$IMAGE:$TAG" "./$APP"
 
       - name: Push SHA tag
         timeout-minutes: 15
