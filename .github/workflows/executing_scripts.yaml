@@ -10,6 +10,11 @@ jobs:
   Executing-Script:
     runs-on: agent-1
     steps:
+      - name: "clear workspace"
+        run: |
+          echo "workspace=${{ github.workspace }}"
+          rm -rf "$workspace"
+
       - name: "checkout action-test/scripts"
         uses: actions/checkout@v7
         with:
@@ -18,7 +23,6 @@ jobs:
       
       - name: "print user selection"
         run: |
-          echo "workspace=${{ github.workspace }}"
           echo "user_selection_of_script=${{ inputs.script_name }}"
           script_name=${{ inputs.script_name }}
           echo script_name=${{ inputs.script_name }} >> "$GITHUB_ENV"
