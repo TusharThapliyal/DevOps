@@ -4,7 +4,7 @@ on:
     inputs:
       script_name:
         type: string
-        description: "name of the script from you want to execute from /scripts dir"
+        description: "name of the script you want to execute from /scripts dir"
         default: "info.sh"
 jobs:
   Executing-Script:
