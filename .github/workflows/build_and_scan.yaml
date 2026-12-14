@@ -49,6 +49,7 @@ jobs:
         run: | 
           set -x
           echo "push with tagname=$tagname"
-          docker push tusharthapliyal/action-test-python:"$tagname"
+          docker push --quite tusharthapliyal/action-test-python:"$tagname"
+          docker tag tusharthapliyal/action-test-python:"$tagname" tusharthapliyal/action-test-python:"latest"
           echo "push with tagname=latest"
-          docker push tusharthapliyal/action-test-python:"latest"
+          docker push --quite tusharthapliyal/action-test-python:"latest"
