@@ -20,6 +20,7 @@ jobs:
         with:
           sparse-checkout: 'scripts'
           show-progress: true
+          sparse-checkout-cone-mode: false
       
       - name: "print user selection"
         run: |
