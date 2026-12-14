@@ -49,7 +49,7 @@ jobs:
       - name: docker build
         timeout-minutes: 15
         env:
-          TAG: ${{github.meta.outputs.tagname}}
+          TAG: ${{ steps.meta.outputs.tagname }}
         run: |
           set -x
           docker build --pull -t "$IMAGE:$TAG" "./$APP"
