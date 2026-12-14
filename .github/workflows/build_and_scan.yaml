@@ -13,6 +13,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }} #workflowname-branchname
   cancel-in-progress: true #only the latest commit from a branch is built and pushed
 
+env:
+  APP: ${{github.app}}
+  IMAGE: tusharthapliyal/action-test-${{github.app}}
+
 jobs:
   Build_Image:
     runs-on: agent-1
@@ -27,8 +31,9 @@ jobs:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
         with:
-          sparse-checkout: /${{inputs.app}}/
+          sparse-checkout: /$APP/
           sparse-checkout-cone-mode: false
+          persist-credentials: false
       
       - name: docker login
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 #v4
@@ -37,27 +42,26 @@ jobs:
           password: ${{secrets.DOCKERHUB_TOKEN}}
       
       - name: image tagname
+        id: meta
         run: |
-          tagname=$GITHUB_SHA
-          tagname=${tagname:0:7}
-          echo "tagname=$tagname"
-          echo "tagname=$tagname" >> $GITHUB_ENV
+          echo "tagname=${GITHUB_SHA:0:7}" >> $GITHUB_OUTPUT
 
       - name: docker build
         timeout-minutes: 15
+        env:
+          TAG: ${{github.meta.output.tagname}}
         run: |
           set -x
-          cd $workspace/${{inputs.app}}/
-          docker build -t tusharthapliyal/action-test-${{inputs.app}}:"$tagname" . 
+          docker build --pull -t "$IMAGE:$TAG" ""./$APP"
 
-      - name: docker image push
+      - name: Push SHA tag
         timeout-minutes: 15
         run: | 
           set -x
-          echo "push with tagname=$tagname"
-          docker push --quiet tusharthapliyal/action-test-${{inputs.app}}:"$tagname"
-          if [ $GITHUB_REF == "main" -o $GITHUB_REF == "master" ]; then
-            docker tag tusharthapliyal/action-test-${{inputs.app}}:"$tagname" tusharthapliyal/action-test-${{inputs.app}}:"latest"
-            echo "push with tagname=latest"
-            docker push --quiet tusharthapliyal/action-test-${{inputs.app}}:"latest"
-          fi
+          docker push --quiet "$IMAGE:$TAG"
+      
+      - name: Push latest tag (only for default branch)
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          docker tag "$IMAGE:$TAG" "$IMAGE":latest"
+          docker push --quiet "$IMAGE:latest"
