@@ -14,24 +14,27 @@ jobs:
         run: |
           workspace=${{ github.workspace }}
           echo "workspace=$workspace"
-          rm -rf "$workspace"/*
+          rm -rf "$workspace"/* #using /* to delete the contents of action-test/action-test/ 
 
       - name: "checkout action-test/scripts"
         uses: actions/checkout@v7
         with:
           sparse-checkout: 'scripts'
           show-progress: true
-          sparse-checkout-cone-mode: false
+          sparse-checkout-cone-mode: false #setting this to true will fetch all the files in my root dir
       
       - name: "print user selection"
         run: |
           echo "user_selection_of_script=${{ inputs.script_name }}"
           script_name=${{ inputs.script_name }}
           echo script_name=${{ inputs.script_name }} >> "$GITHUB_ENV"
-          if [ ! -f "./scripts/$script_name" ];then echo "${{ github.workspace }}/scripts/$script_name does not exists";exit 1;fi
-          if [ ! -x "./scripts/$script_name" ];then echo $(whoami) does not have permission to execute "${{ github.workspace }}/scripts/$script_name" ;fi
+          #checks if this file exists
+          if [ ! -f "./scripts/$script_name" ];then echo "${{ github.workspace }}/scripts/$script_name does not exists";exit 1;fi 
+          #checks for execute permissions
+          if [ ! -x "./scripts/$script_name" ];then echo $(whoami) does not have permission to execute "${{ github.workspace }}/scripts/$script_name" ;fi 
 
       - name: "executing script"
         run: |
           echo "executing ${{ github.workspace }}/scripts/$script_name"
+          #you dont need execute permissions when using bash <script_name>
           bash "${{ github.workspace }}/scripts/$script_name"
