@@ -9,6 +9,10 @@ on:
           - "python"
           - "tomcat"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }} #workflowname-branchname
+  cancel-in-progress: true #only the latest commit from a branch is built and pushed
+
 jobs:
   Build_Image:
     runs-on: agent-1
