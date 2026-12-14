@@ -42,7 +42,7 @@ jobs:
       - name: docker build
         run: |
           set -x
-          cd $workspace/python/
+          cd $workspace/${{inputs.app}}/
           docker build -t tusharthapliyal/action-test-python:"$tagname" . 
 
       - name: docker image push 
