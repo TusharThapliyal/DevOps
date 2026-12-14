@@ -17,7 +17,7 @@ jobs:
         run: | 
           workspace=$GITHUB_WORKSPACE
           set -x
-          echo "workspace=$workspace"
+          echo "workspace=$workspace" >> "$GITHUB_ENV"
           find "$workspace" -mindepth 1 -delete
       
       - name: checkout
@@ -25,5 +25,29 @@ jobs:
         with:
           sparse-checkout: /${{inputs.app}}/
           sparse-checkout-cone-mode: false
+      
+      - name: docker login
+        uses: docker/login-action@v4
+        with:
+          username: ${{secrets.DOCKER_USER}}
+          password: ${{secrets.DOCKERHUB_TOKEN}}
+      
+      - name: image tagname
+        run: |
+          tagname=$GITHUB_SHA
+          tagname=${tagname:0:7}
+          echo "tagname=$tagname"
+          echo "tagname=$tagname" >> $GITHUB_ENV
 
-          
+      - name: docker build
+        run: |
+          set -x
+          docker build -t tusharthapliyal/action-test-python:"$tagname" $workspace/python/Dockerfile 
+
+      - name: docker image push 
+        run: | 
+          set -x
+          echo "push with tagname=$tagname"
+          docker push tusharthapliyal/action-test-python:"$tagname"
+          echo "push with tagname=latest"
+          docker push tusharthapliyal/action-test-python:"latest"
