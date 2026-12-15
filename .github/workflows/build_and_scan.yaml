@@ -78,7 +78,6 @@ jobs:
           TAG: ${{ steps.meta.outputs.tagname }}
         run: |
           set -x
-          docker images "$IMAGE:$TAG" "$IMAGE:latest"
           docker image rm "$IMAGE:$TAG" "$IMAGE:latest" 2>/dev/null || true
           docker image prune -f 
           docker builder prune -f --filter until=72h #by using this, you will not be able to use cache for faster builds
