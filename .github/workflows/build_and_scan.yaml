@@ -9,9 +9,12 @@ on:
           - "python"
           - "tomcat"
 
+permissions:
+  contents: read
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }} #workflowname-branchname
-  cancel-in-progress: true #only the latest commit from a branch is built and pushed
+  group: ${{ github.workflow }}-${{ inputs.app }}-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   APP: ${{inputs.app}}
@@ -23,10 +26,8 @@ jobs:
     steps:
       - name: "clear workspace"
         run: | 
-          workspace=$GITHUB_WORKSPACE
           set -x
-          echo "workspace=$workspace" >> "$GITHUB_ENV"
-          find "$workspace" -mindepth 1 -delete
+          find "$GITHUB_WORKSPACE" -mindepth 1 -delete
       
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
@@ -40,7 +41,8 @@ jobs:
         with:
           username: ${{secrets.DOCKER_USER}}
           password: ${{secrets.DOCKERHUB_TOKEN}}
-      
+          #There is a input var "login" bool type. by default it is true. so it logs in. after pipeline is completed, it sets login: false, logging you out of docker
+
       - name: image tagname
         id: meta
         run: |
@@ -75,6 +77,7 @@ jobs:
         env:
           TAG: ${{ steps.meta.outputs.tagname }}
         run: |
-          docker images --format table
+          docker images "$IMAGE:$TAG" "$IMAGE:latest"
           docker image rm "$IMAGE:$TAG" "$IMAGE:latest" 2>/dev/null || true
           docker image prune -f 
+          docker builder prune -f --filter until=72h #by using this, you will not be able to use cache for faster builds
