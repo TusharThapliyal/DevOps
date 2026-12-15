@@ -19,6 +19,7 @@ concurrency:
 env:
   APP: ${{inputs.app}}
   IMAGE: tusharthapliyal/action-test-${{inputs.app}}
+  SCANNER_TAG: '0.77.0'
 
 jobs:
   Build_Image:
@@ -55,6 +56,21 @@ jobs:
         run: |
           set -x
           docker build --pull -t "$IMAGE:$TAG" "./$APP"
+      
+      - name: Scan Image
+        timeout-minutes: 15
+        env:
+          TAG: ${{ steps.meta.outputs.tagname }}
+        run: |
+          set -x
+          docker pull docker pull aquasec/trivy:"$SCANNER_TAG"
+          if [ ! -d "$HOME/.cache/trivy" ];then mkdir -p "$HOME/.cache/trivy"; fi
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.cache/trivy:/root/.cache/" \
+            aquasec/trivy:0.77.0 image \
+            --severity HIGH,CRITICAL --ignore-unfixed --no-progress \
+            "$IMAGE:$TAG"
 
       - name: Push SHA tag
         timeout-minutes: 15
