@@ -63,7 +63,7 @@ jobs:
           TAG: ${{ steps.meta.outputs.tagname }}
         run: |
           set -x
-          docker pull docker pull aquasec/trivy:"$SCANNER_TAG"
+          docker pull aquasec/trivy:"$SCANNER_TAG"
           if [ ! -d "$HOME/.cache/trivy" ];then mkdir -p "$HOME/.cache/trivy"; fi
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
