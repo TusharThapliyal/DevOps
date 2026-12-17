@@ -14,6 +14,9 @@ on:
         type: string
         default: "DEV"
         description: "env for deployment"
+      app:
+        type: string
+        default: python
 
 permissions:
   contents: read
@@ -22,17 +25,17 @@ concurrency:
   group: ${{ github.workflow }}-${{ inputs.app }}-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  IMAGE: "${{inputs.image-repo}}:${{inputs.image-tag}}"
-  ENVIRONMENT: "${{inputs.environment}}"
-  APP_PORT: "${{ vars.APP_PORT }}"
-  REPLICAS: "${{ vars.REPLICAS }}"
-  SVC_PORT: "${{ vars.SVC_PORT }}"
 
 jobs:
   Update-K8s-Manifest:
     runs-on: agent-1
     environment: $ENVIRONMENT
+    env:
+      IMAGE: "${{inputs.image-repo}}:${{inputs.image-tag}}"
+      ENVIRONMENT: "${{inputs.environment}}"
+      APP_PORT: "${{ vars.APP_PORT }}"
+      REPLICAS: "${{ vars.REPLICAS }}"
+      SVC_PORT: "${{ vars.SVC_PORT }}"
     steps:
       - name: "clear workspace"
         run: | 
@@ -65,19 +68,18 @@ jobs:
           echo "SVC_PORT:$SVC_PORT"
 
           echo "working on svc.yml"
-          sed -i -e's|${ENVIRONMENT}|$ENVIRONMENT|g' svc.yaml
-          sed -i -e's|${SVC_PORT}|$SVC_PORT|g' svc.yaml
-          sed -i -e's|${APP_PORT}|$APP_PORT|g' svc.yaml
+          sed -i -e"s|\${ENVIRONMENT}|$ENVIRONMENT|g" svc.yaml
+          sed -i -e"s|\${SVC_PORT}|$SVC_PORT|g" svc.yaml
+          sed -i -e"s|\${APP_PORT}|$APP_PORT|g" svc.yaml
 
           echo "working on deployment.yaml"
-          sed -i -e's|${ENVIRONMENT}|$ENVIRONMENT|g' deployment.yaml
-          sed -i -e's|${REPLICAS}|$REPLICAS|g' deployment.yaml
-          sed -i -e's|${IMAGE}|$IMAGE|g' deployment.yaml
-          sed -i -e's|${APP_PORT}|$APP_PORT|g' deployment.yaml
+          sed -i -e"s|\${ENVIRONMENT}|$ENVIRONMENT|g" deployment.yaml
+          sed -i -e"s|\${REPLICAS}|$REPLICAS|g" deployment.yaml
+          sed -i -e"s|\${IMAGE}|$IMAGE|g" deployment.yaml
+          sed -i -e"s|\${APP_PORT}|$APP_PORT|g" deployment.yaml
 
       - name: Print manifest files
         run: |
-          set -x
           cd $GITHUB_WORKSPACE/k8s-manifest
           cat svc.yaml
           echo "--"
