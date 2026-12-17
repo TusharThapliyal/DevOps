@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${SVC_NAME}
+spec:
+  selector:
+    ${APP_LABEL_KEY}: ${APP_LABEL_VALUE}
+  ports:
+    - protocol: TCP
+      port: ${SVC_PORT}
+      targetPort: ${APP_PORT}
