@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ${APP_NAME}
+  name: hello-kube-${ENVIRONMENT}
   labels:
-    ${APP_LABEL_KEY}: ${APP_LABEL_VALUE}
+    app: hello-kube-${ENVIRONMENT}
 spec:
   replicas: ${REPLICAS}
   selector:
     matchLabels:
-      ${APP_LABEL_KEY}: ${APP_LABEL_VALUE}
+      app: hello-kube-${ENVIRONMENT}
 spec:
   template:
     metadata:
       labels:
-        ${APP_LABEL_KEY}: ${APP_LABEL_VALUE}
+        app: hello-kube-${ENVIRONMENT}
     spec:
       containers:
-      - name: ${CONTAINER_NAME}
-        image: ${IMAGE}:${TAG}
+      - name: hello-kube-${ENVIRONMENT}-ctr
+        image: ${IMAGE}
         ports:
         - containerPort: ${APP_PORT}

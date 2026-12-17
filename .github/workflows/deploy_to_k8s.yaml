@@ -1,0 +1,74 @@
+name: Deploy to K8s
+on: 
+  workflow_dispatch:
+    inputs:
+      image-tag: 
+        type: string
+        default: "latest"
+        description: "image tag to be downloaded"
+      image-repo: 
+        type: string
+        default: "tusharthapliyal/action-test-python"
+        description: "image repo"
+      environment:
+        type: string
+        default: "DEV"
+        description: "env for deployment"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.app }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: "${inputs.image-repo}:${inputs.image-tag}"
+  ENVIRONMENT: "${inputs.environment}"
+
+jobs:
+  Update-K8s-Manifest:
+    runs-on: agent-1
+    steps:
+      - name: "clear workspace"
+        run: | 
+          set -x
+          find "$GITHUB_WORKSPACE" -mindepth 1 -delete
+      
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+        with:
+          sparse-checkout: /k8s-manifest/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      
+      - name: Replacing placeholders in k8s-manifest
+        run: |
+          if [ -d "./k8s-manifest" ];then 
+            cd ./k8s-manifest
+            if [ ! -f svc.yaml -o ! -f deployment.yaml ];then
+              echo -e "ERROR: required files not present in ./k8s-manifest/. \nexiting ..."
+              exit 1
+            fi
+          else
+            echo -e "k8s-manifest folder not found.\nexiting..."
+            exit 1
+          fi
+          --------------working on svc.yml--------------
+          sed -i -e's|${ENVIRONMENT}|$ENVIRONMENT|g' svc.yaml
+          sed -i -e's|${SVC_PORT}|$SVC_PORT|g' svc.yaml
+          sed -i -e's|${APP_PORT}|$APP_PORT|g' svc.yaml
+
+          --------------working on deployment.yaml--------------
+          sed -i -e's|${ENVIRONMENT}|$ENVIRONMENT|g' deployment.yaml
+          sed -i -e's|${REPLICAS}|$REPLICAS|g' deployment.yaml
+          sed -i -e's|${IMAGE}|$IMAGE|g' deployment.yaml
+          sed -i -e's|${APP_PORT}|$APP_PORT|g' deployment.yaml
+
+      - name: Print manifest files
+        run: |
+          set -x
+          cd $GITHUB_WORKSPACE/k8s-manifest
+          cat svc.yaml
+          echo "--"
+          cat deployment.yaml
