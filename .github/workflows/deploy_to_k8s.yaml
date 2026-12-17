@@ -23,8 +23,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: "${inputs.image-repo}:${inputs.image-tag}"
-  ENVIRONMENT: "${inputs.environment}"
+  IMAGE: "${{inputs.image-repo}}:${{inputs.image-tag}}"
+  ENVIRONMENT: "${{inputs.environment}}"
+  APP_PORT: "${{ vars.APP_PORT }}"
+  REPLICAS: "${{ vars.REPLICAS }}"
+  SVC_PORT: "${{ vars.SVC_PORT }}"
 
 jobs:
   Update-K8s-Manifest:
@@ -55,12 +58,12 @@ jobs:
             echo -e "k8s-manifest folder not found.\nexiting..."
             exit 1
           fi
-          echo "--------------working on svc.yml--------------"
+          echo "working on svc.yml"
           sed -i -e's|${ENVIRONMENT}|$ENVIRONMENT|g' svc.yaml
           sed -i -e's|${SVC_PORT}|$SVC_PORT|g' svc.yaml
           sed -i -e's|${APP_PORT}|$APP_PORT|g' svc.yaml
 
-          echo "--------------working on deployment.yaml--------------"
+          echo "working on deployment.yaml"
           sed -i -e's|${ENVIRONMENT}|$ENVIRONMENT|g' deployment.yaml
           sed -i -e's|${REPLICAS}|$REPLICAS|g' deployment.yaml
           sed -i -e's|${IMAGE}|$IMAGE|g' deployment.yaml
