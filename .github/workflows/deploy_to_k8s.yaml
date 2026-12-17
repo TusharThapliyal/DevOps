@@ -29,6 +29,7 @@ env:
 jobs:
   Update-K8s-Manifest:
     runs-on: agent-1
+    environment: $ENVIRONMENT
     steps:
       - name: "clear workspace"
         run: | 
