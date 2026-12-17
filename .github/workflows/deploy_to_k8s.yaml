@@ -39,7 +39,7 @@ jobs:
           set -x
           find "$GITHUB_WORKSPACE" -mindepth 1 -delete
       
-      - name: checkout
+      - name: checkout k8s-manifest
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
         with:
           sparse-checkout: /k8s-manifest/
@@ -58,6 +58,12 @@ jobs:
             echo -e "k8s-manifest folder not found.\nexiting..."
             exit 1
           fi
+          echo "IMAGE:$IMAGE"
+          echo "ENVIRONMENT:$ENVIRONMENT"
+          echo "APP_PORT:$APP_PORT"
+          echo "REPLICAS:$REPLICAS"
+          echo "SVC_PORT:$SVC_PORT"
+
           echo "working on svc.yml"
           sed -i -e's|${ENVIRONMENT}|$ENVIRONMENT|g' svc.yaml
           sed -i -e's|${SVC_PORT}|$SVC_PORT|g' svc.yaml
